@@ -48,6 +48,8 @@ kubectl -n scm-4251 port-forward service/order 8080:8080
 
 For the full automated sequence, set `SCM4251_JWT_KEY` in the process environment and run `./scripts/deploy-local.ps1`. The API scenario runner is `./scripts/run-api-tests.ps1`; the complete REST/JWT/business-rule/SOAP runner is `./scripts/run-full-validation.ps1`. Kubernetes uses ClusterIP for both services; use the port-forward command above for local REST/WebSocket testing. Jenkins expects a secret-text credential named `scm4251-jwt-key` and runs the restore, test, versioned-image, kind-load, deploy, rollout, and health-check sequence. `k8s/secret.yaml` is a non-usable template and is not applied by the deployment scripts.
 
+The xUnit tests in `tests/SCM4251.Tests` call the real `InventoryGrpcServer` implementation. They cover reservation state, exact Resource 1 minimum, Resource 2 and Resource 3 capacity, duplicate release, and rejected-operation state preservation. The PowerShell integration runners execute the live Docker services for REST, JWT, gRPC failure, SOAP, WebSocket, and consistency scenarios. Fresh timestamped evidence is written under `logs/`.
+
 ## REST example
 
 ```powershell

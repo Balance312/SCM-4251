@@ -34,7 +34,7 @@ pipeline {
       }
     }
     stage('Health check') {
-      steps { powershell '.\scripts\ci-health-check.ps1' }
+      steps { powershell './scripts/ci-health-check.ps1' }
     }
   }
   post { always { bat 'kubectl -n %NAMESPACE% get pods -o wide' } }
