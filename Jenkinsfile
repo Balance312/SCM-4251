@@ -1,6 +1,7 @@
 pipeline {
   agent {
     node {
+      label 'built-in'
       customWorkspace 'C:/ProgramData/Jenkins/.jenkins/workspace/SCM-4251-clean'
     }
   }
