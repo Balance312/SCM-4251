@@ -41,7 +41,7 @@ pipeline {
       }
     }
     stage('Health check') {
-      steps { powershell './scripts/ci-health-check.ps1' }
+      steps { bat 'set "PATH=%CONTAINER_TOOLS%;%PATH%" && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci-health-check.ps1' }
     }
   }
   post { always { bat 'set "PATH=%CONTAINER_TOOLS%;%PATH%" && kubectl -n %NAMESPACE% get pods -o wide' } }
