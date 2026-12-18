@@ -9,6 +9,10 @@ namespace OrderService.Services.WebSockets;
 
 public class WebSocketNotificationService
 {
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
     private class ClientConnection
     {
         public WebSocket Socket { get; }
@@ -50,7 +54,7 @@ public class WebSocketNotificationService
         if (!_clients.TryGetValue(clientId, out var client))
             return;
 
-        var json = JsonSerializer.Serialize(message);
+        var json = JsonSerializer.Serialize(message, JsonOptions);
         var bytes = Encoding.UTF8.GetBytes(json);
 
         await _sendLock.WaitAsync();
@@ -74,7 +78,7 @@ public class WebSocketNotificationService
 
     public async Task BroadcastAsync(OrderNotification notification)
     {
-        var message = JsonSerializer.Serialize(notification);
+        var message = JsonSerializer.Serialize(notification, JsonOptions);
         var bytes = Encoding.UTF8.GetBytes(message);
 
         await _sendLock.WaitAsync();

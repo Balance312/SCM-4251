@@ -18,8 +18,8 @@ spec:
         env:
         - name: Services__InventoryGrpc
           value: http://inventory.scm-4251.svc.cluster.local:8080
-        - name: Jwt__Key
-          valueFrom: { secretKeyRef: { name: scm-4251-secrets, key: Jwt__Key } }
+        - name: SCM4251_JWT_KEY
+          valueFrom: { secretKeyRef: { name: scm-4251-secrets, key: SCM4251_JWT_KEY } }
 ---
 apiVersion: v1
 kind: Service

@@ -20,7 +20,6 @@ public class AvailabilitySoapService : IAvailabilitySoapService
     {
         var resourceId = request?.ResourceId;
 
-        // Validate the resource ID before calling Inventory.
         if (string.IsNullOrWhiteSpace(resourceId) ||
             !System.Text.RegularExpressions.Regex.IsMatch(
                 resourceId,
@@ -31,7 +30,6 @@ public class AvailabilitySoapService : IAvailabilitySoapService
 
         try
         {
-            // Retrieve availability through the internal gRPC client.
             var result = await _inventoryClient.GetAvailabilityAsync(
                 resourceId);
 

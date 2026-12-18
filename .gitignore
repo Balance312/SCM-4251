@@ -5,6 +5,8 @@
 
 # dotenv files
 .env
+.docker-config/
+logs/*.secret
 
 # User-specific files
 *.rsuser

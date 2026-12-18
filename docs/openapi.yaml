@@ -1,0 +1,60 @@
+openapi: 3.0.3
+info:
+  title: SCM-4251 Order API
+  version: 1.0.0
+  description: Retail order transactions backed by the Inventory gRPC service.
+servers:
+  - url: http://localhost:8081
+security:
+  - bearerAuth: []
+paths:
+  /api/orders:
+    post:
+      summary: Create an order reservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { transactionId: TX-1, resourceId: 4251-R1, quantity: 5 }
+      responses:
+        '201': { description: Created }
+        '400': { description: Validation error }
+        '401': { description: Missing or invalid JWT }
+        '409': { description: Inventory rule or duplicate transaction rejection }
+        '503': { description: Inventory service unavailable }
+  /api/orders/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      summary: Get an order
+      responses:
+        '200': { description: Order returned }
+        '401': { description: Missing or invalid JWT }
+        '404': { description: Order not found }
+    put:
+      summary: Adjust an order reservation
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { resourceId: 4251-R1, quantity: 6 }
+      responses:
+        '200': { description: Updated }
+        '400': { description: Validation error }
+        '401': { description: Missing or invalid JWT }
+        '403': { description: Admin role required }
+        '409': { description: Inventory rule rejection }
+    delete:
+      summary: Release an order reservation
+      responses:
+        '204': { description: Deleted }
+        '401': { description: Missing or invalid JWT }
+        '403': { description: Admin role required }
+        '409': { description: Release rejected }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

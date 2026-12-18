@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:scm="http://scm4251.example.com/soap">
   <soap:Body>
-    <scm:GetAvailabilityAsync>
+    <scm:GetAvailability>
       <scm:request>
         <scm:ResourceId>4251-R1</scm:ResourceId>
       </scm:request>
-    </scm:GetAvailabilityAsync>
+    </scm:GetAvailability>
   </soap:Body>
 </soap:Envelope>

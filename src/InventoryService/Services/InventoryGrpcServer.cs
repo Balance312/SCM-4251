@@ -69,7 +69,9 @@ public class InventoryGrpcServer : InventoryGrpc.InventoryGrpcBase
 
             int remaining = GetRemaining(request.ResourceId);
 
-            if (remaining - request.Quantity < 2)
+            var remainingAfterReservation = remaining - request.Quantity;
+            if (remainingAfterReservation < 0 ||
+                (request.ResourceId == "4251-R1" && remainingAfterReservation < 2))
                 return Task.FromResult(Reject(request, "Insufficient available capacity."));
 
             Reservations[request.TransactionId] =
@@ -106,7 +108,9 @@ public class InventoryGrpcServer : InventoryGrpc.InventoryGrpcBase
             if (oldReservation.ResourceId == request.ResourceId)
                 targetRemaining += oldReservation.Quantity;
 
-            if (targetRemaining - request.Quantity < 2)
+            var remainingAfterAdjustment = targetRemaining - request.Quantity;
+            if (remainingAfterAdjustment < 0 ||
+                (request.ResourceId == "4251-R1" && remainingAfterAdjustment < 2))
                 return Task.FromResult(Reject(request, "Insufficient available capacity."));
 
             Reservations[request.TransactionId] =

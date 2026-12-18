@@ -20,7 +20,9 @@ $env:SCM4251_JWT_KEY = 'use-a-local-secret-at-least-32-characters'
 ./tools/New-ScmToken.ps1 -Role admin
 ```
 
-REST and WebSocket use the Order service. The WebSocket endpoint is `ws://localhost:5186/ws/orders?access_token=TOKEN`. SOAP is at `/AvailabilityService.svc`; gRPC is internal and used by Order.
+REST and WebSocket use the Order service. The WebSocket endpoint is `ws://localhost:5186/ws/orders?access_token=TOKEN` for local dotnet run, or `ws://localhost:8081/ws/orders?access_token=TOKEN` for Docker. The console client accepts the token and optional WebSocket base URL: `dotnet run --project tools/WebSocketClient -- TOKEN ws://localhost:8081`. SOAP is at `/AvailabilityService.svc`; gRPC is internal and used by Order.
+
+The generated OpenAPI document is available at `/openapi/v1.json` in Development; a reviewable contract is also checked in at `docs/openapi.yaml`. SOAP details and WSDL testing are documented in `docs/soap.md`.
 
 ## Docker
 
@@ -42,6 +44,8 @@ kubectl -n scm-4251 rollout status deployment/inventory
 kubectl -n scm-4251 rollout status deployment/order
 kubectl -n scm-4251 port-forward service/order 8080:8080
 ```
+
+For the full automated sequence, run `./scripts/deploy-local.ps1`. The API scenario runner is `./scripts/run-api-tests.ps1`.
 
 ## REST example
 

@@ -22,4 +22,15 @@ public class UnitTest1
     {
         Assert.Equal(allowed, capacity - reserved >= 2);
     }
+
+    [Theory]
+    [InlineData("4251-R1", 1, false)]
+    [InlineData("4251-R1", 2, true)]
+    [InlineData("4251-R2", 0, true)]
+    [InlineData("4251-R3", 0, true)]
+    public void MinimumRuleAppliesOnlyToResourceOne(string resourceId, int remaining, bool allowed)
+    {
+        var valid = remaining >= 0 && (resourceId != "4251-R1" || remaining >= 2);
+        Assert.Equal(allowed, valid);
+    }
 }

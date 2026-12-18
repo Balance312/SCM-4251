@@ -17,7 +17,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-var jwtKey = builder.Configuration["Jwt:Key"]
+var jwtKey = Environment.GetEnvironmentVariable("SCM4251_JWT_KEY")
+    ?? builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Jwt:Key is missing from configuration.");
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "scm-4251";
 var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "scm-4251-client";
@@ -94,7 +95,6 @@ app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
     new SoapEncoderOptions(),
     SoapSerializer.DataContractSerializer);
 
-// WebSocket endpoint with per-resource subscriptions.
 app.MapGet("/ws/orders", async (
     HttpContext context,
     WebSocketNotificationService notifications) =>
@@ -220,11 +220,9 @@ app.MapGet("/ws/orders", async (
     }
     catch (WebSocketException)
     {
-        // Client disconnected.
     }
     catch (OperationCanceledException)
     {
-        // Request was cancelled.
     }
     finally
     {
