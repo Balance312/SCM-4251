@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:scm="http://scm4251.example.com/soap">
+  <soap:Body><scm:GetAvailabilityAsync><scm:request><scm:ResourceId>BAD-ID</scm:ResourceId></scm:request></scm:GetAvailabilityAsync></soap:Body>
+</soap:Envelope>

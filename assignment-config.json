@@ -1,0 +1,12 @@
+{
+  "assignmentNumber": 4251,
+  "project": "Retail",
+  "serviceA": "Order",
+  "serviceB": "Inventory",
+  "businessRule": "Resource 1 must retain at least 2 units.",
+  "resources": {
+    "4251-R1": 4271,
+    "4251-R2": 4276,
+    "4251-R3": 4281
+  }
+}
