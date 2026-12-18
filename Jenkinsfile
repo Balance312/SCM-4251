@@ -1,5 +1,9 @@
 pipeline {
-  agent any
+  agent {
+    node {
+      customWorkspace 'C:/ProgramData/Jenkins/.jenkins/workspace/SCM-4251-clean'
+    }
+  }
   environment {
     IMAGE_TAG = "${BUILD_NUMBER}"
     NAMESPACE = 'scm-4251'
