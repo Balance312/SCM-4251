@@ -1,6 +1,6 @@
 param([string]$BaseUrl = 'http://localhost:8081')
 $ErrorActionPreference = 'Stop'
-$env:SCM4251_JWT_KEY = 'CHANGE-ME-development-secret-at-least-32-characters'
+if ([string]::IsNullOrWhiteSpace($env:SCM4251_JWT_KEY) -or $env:SCM4251_JWT_KEY.Length -lt 32) { throw 'Set SCM4251_JWT_KEY to a secret of at least 32 characters.' }
 $userToken = & "$PSScriptRoot\..\tools\New-ScmToken.ps1" -Role user
 $adminToken = & "$PSScriptRoot\..\tools\New-ScmToken.ps1" -Role admin
 $userHeaders = @{ Authorization = "Bearer $userToken" }

@@ -27,6 +27,6 @@ metadata:
   name: order
   namespace: scm-4251
 spec:
-  type: NodePort
+  type: ClusterIP
   selector: { app: order }
-  ports: [{ port: 8080, targetPort: 8080, nodePort: 30080 }]
+  ports: [{ port: 8080, targetPort: 8080 }]

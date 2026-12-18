@@ -1,10 +1,12 @@
 using System.Net.WebSockets;
 using System.Text;
 
-var token = args.Length > 0 ? args[0] : throw new ArgumentException("Pass a JWT token.");
+var token = args.Length > 0 ? args[0] : "NONE";
 var baseUrl = args.Length > 1 ? args[1].TrimEnd('/') : "ws://localhost:5186";
 var resourceId = args.Length > 2 ? args[2] : "4251-R1";
-var uri = new Uri($"{baseUrl}/ws/orders?access_token={Uri.EscapeDataString(token)}");
+var uri = token == "NONE"
+    ? new Uri($"{baseUrl}/ws/orders")
+    : new Uri($"{baseUrl}/ws/orders?access_token={Uri.EscapeDataString(token)}");
 using var socket = new ClientWebSocket();
 await socket.ConnectAsync(uri, CancellationToken.None);
 var subscription = Encoding.UTF8.GetBytes($"{{\"action\":\"subscribe\",\"resourceId\":\"{resourceId}\"}}");

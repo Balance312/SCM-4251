@@ -2,12 +2,12 @@
 
 ## Assignment configuration
 
-This implementation uses assignment number `4251`, project `Retail`, resources `4251-R1` through `4251-R3`, and capacities `4271`, `4276`, and `4281`. Inventory always retains at least two units. The source of truth is `assignment-config.json`.
+This implementation uses assignment number `4251`, project `Retail`, resources `4251-R1` through `4251-R3`, and capacities `4271`, `4276`, and `4281`. Inventory must retain at least two units only for `4251-R1`; `4251-R2` and `4251-R3` use normal non-negative capacity limits. The source of truth is `assignment-config.json`.
 
 ## Run locally
 
 ```powershell
-$env:SCM4251_JWT_KEY = 'use-a-local-secret-at-least-32-characters'
+$env:SCM4251_JWT_KEY = Read-Host 'Enter SCM4251_JWT_KEY'
 dotnet run --project src/InventoryService --launch-profile http
 dotnet run --project src/OrderService --launch-profile http
 ```
@@ -15,7 +15,7 @@ dotnet run --project src/OrderService --launch-profile http
 Generate a token in another PowerShell window:
 
 ```powershell
-$env:SCM4251_JWT_KEY = 'use-a-local-secret-at-least-32-characters'
+$env:SCM4251_JWT_KEY = Read-Host 'Enter SCM4251_JWT_KEY'
 ./tools/New-ScmToken.ps1 -Role user
 ./tools/New-ScmToken.ps1 -Role admin
 ```
@@ -28,6 +28,7 @@ The generated OpenAPI document is available at `/openapi/v1.json` in Development
 
 ```powershell
 docker compose build
+$env:SCM4251_JWT_KEY = Read-Host 'Enter SCM4251_JWT_KEY'
 docker compose up
 ```
 
@@ -38,14 +39,14 @@ The Order API is available at `http://localhost:8081` when using Docker Compose.
 ```powershell
 docker build -t scm-4251-inventory:latest -f src/InventoryService/Dockerfile .
 docker build -t scm-4251-order:latest -f src/OrderService/Dockerfile .
-kind load docker-image scm-4251-inventory:latest scm-4251-order:latest
+kind load docker-image scm-4251-inventory:latest scm-4251-order:latest --name scm-4251
 kubectl apply -f k8s
 kubectl -n scm-4251 rollout status deployment/inventory
 kubectl -n scm-4251 rollout status deployment/order
 kubectl -n scm-4251 port-forward service/order 8080:8080
 ```
 
-For the full automated sequence, run `./scripts/deploy-local.ps1`. The API scenario runner is `./scripts/run-api-tests.ps1`.
+For the full automated sequence, set `SCM4251_JWT_KEY` in the process environment and run `./scripts/deploy-local.ps1`. The API scenario runner is `./scripts/run-api-tests.ps1`; the complete REST/JWT/business-rule/SOAP runner is `./scripts/run-full-validation.ps1`. Kubernetes uses ClusterIP for both services; use the port-forward command above for local REST/WebSocket testing. Jenkins expects a secret-text credential named `scm4251-jwt-key` and runs the restore, test, versioned-image, kind-load, deploy, rollout, and health-check sequence. `k8s/secret.yaml` is a non-usable template and is not applied by the deployment scripts.
 
 ## REST example
 

@@ -1,15 +1,41 @@
 pipeline {
   agent any
-  stages {
-    stage('Test') { steps { bat 'dotnet test SCM-4251.slnx' } }
-    stage('Build images') { steps {
-      bat 'docker build -t scm-4251-inventory:latest -f src/InventoryService/Dockerfile .'
-      bat 'docker build -t scm-4251-order:latest -f src/OrderService/Dockerfile .'
-    } }
-    stage('Deploy') { steps {
-      bat 'kubectl apply -f k8s/namespace.yaml -f k8s/secret.yaml -f k8s/inventory.yaml -f k8s/order.yaml'
-      bat 'kubectl -n scm-4251 rollout status deployment/inventory'
-      bat 'kubectl -n scm-4251 rollout status deployment/order'
-    } }
+  environment {
+    IMAGE_TAG = "${BUILD_NUMBER}"
+    NAMESPACE = 'scm-4251'
+    KIND_CLUSTER = 'scm-4251'
   }
+  stages {
+    stage('Restore and test') {
+      steps {
+        bat 'dotnet restore SCM-4251.slnx'
+        bat 'dotnet test SCM-4251.slnx --no-restore'
+      }
+    }
+    stage('Build versioned images') {
+      steps {
+        bat 'docker build -t scm-4251-inventory:%IMAGE_TAG% -f src/InventoryService/Dockerfile .'
+        bat 'docker build -t scm-4251-order:%IMAGE_TAG% -f src/OrderService/Dockerfile .'
+      }
+    }
+    stage('Load images and deploy') {
+      steps {
+        withCredentials([string(credentialsId: 'scm4251-jwt-key', variable: 'SCM4251_JWT_KEY')]) {
+          bat 'powershell -NoProfile -Command "if ($env:SCM4251_JWT_KEY.Length -lt 32) { exit 1 }"'
+          bat 'kind load docker-image scm-4251-inventory:%IMAGE_TAG% scm-4251-order:%IMAGE_TAG% --name %KIND_CLUSTER%'
+          bat 'kubectl apply -f k8s/namespace.yaml'
+          bat 'kubectl -n %NAMESPACE% create secret generic scm-4251-secrets --from-literal=SCM4251_JWT_KEY=%SCM4251_JWT_KEY% --dry-run=client -o yaml | kubectl apply -f -'
+          bat 'kubectl apply -f k8s/inventory.yaml -f k8s/order.yaml'
+          bat 'kubectl -n %NAMESPACE% set image deployment/inventory inventory=scm-4251-inventory:%IMAGE_TAG%'
+          bat 'kubectl -n %NAMESPACE% set image deployment/order order=scm-4251-order:%IMAGE_TAG%'
+          bat 'kubectl -n %NAMESPACE% rollout status deployment/inventory --timeout=120s'
+          bat 'kubectl -n %NAMESPACE% rollout status deployment/order --timeout=120s'
+        }
+      }
+    }
+    stage('Health check') {
+      steps { powershell '.\scripts\ci-health-check.ps1' }
+    }
+  }
+  post { always { bat 'kubectl -n %NAMESPACE% get pods -o wide' } }
 }

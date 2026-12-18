@@ -13,6 +13,6 @@ services:
     image: scm-4251-order:latest
     environment:
       Services__InventoryGrpc: http://inventory:8080
-      SCM4251_JWT_KEY: CHANGE-ME-development-secret-at-least-32-characters
+      SCM4251_JWT_KEY: ${SCM4251_JWT_KEY:?SCM4251_JWT_KEY must be set before docker compose up}
     ports: ["8081:8080"]
     depends_on: [inventory]

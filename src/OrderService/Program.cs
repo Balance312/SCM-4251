@@ -18,8 +18,9 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var jwtKey = Environment.GetEnvironmentVariable("SCM4251_JWT_KEY")
-    ?? builder.Configuration["Jwt:Key"]
-    ?? throw new InvalidOperationException("Jwt:Key is missing from configuration.");
+    ?? throw new InvalidOperationException("SCM4251_JWT_KEY is missing from runtime configuration.");
+if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    throw new InvalidOperationException("SCM4251_JWT_KEY must be at least 32 UTF-8 bytes.");
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "scm-4251";
 var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "scm-4251-client";
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
