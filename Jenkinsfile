@@ -29,6 +29,7 @@ pipeline {
         withCredentials([string(credentialsId: 'scm4251-jwt-key', variable: 'SCM4251_JWT_KEY')]) {
           bat 'powershell -NoProfile -Command "if ($env:SCM4251_JWT_KEY.Length -lt 32) { exit 1 }"'
           bat 'set "PATH=%CONTAINER_TOOLS%;%PATH%" && kind load docker-image scm-4251-inventory:%IMAGE_TAG% scm-4251-order:%IMAGE_TAG% --name %KIND_CLUSTER%'
+          bat 'set "PATH=%CONTAINER_TOOLS%;%PATH%" && kind export kubeconfig --name %KIND_CLUSTER%'
           bat 'set "PATH=%CONTAINER_TOOLS%;%PATH%" && kubectl apply -f k8s/namespace.yaml'
           bat 'set "PATH=%CONTAINER_TOOLS%;%PATH%" && kubectl -n %NAMESPACE% create secret generic scm-4251-secrets --from-literal=SCM4251_JWT_KEY=%SCM4251_JWT_KEY% --dry-run=client -o yaml | kubectl apply -f -'
           bat 'set "PATH=%CONTAINER_TOOLS%;%PATH%" && kubectl apply -f k8s/inventory.yaml -f k8s/order.yaml'
