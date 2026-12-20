@@ -1,0 +1,8 @@
+name: SCM-4251 Local
+values:
+  - key: baseUrl
+    value: ''
+  - key: adminToken
+    secret: true
+  - key: token
+    secret: true
